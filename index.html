@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgentMail — AI Email Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #F5F3FF;
+      --surface:   #FFFFFF;
+      --surface2:  #EDE9FE;
+      --border:    #DDD6FE;
+      --primary:   #7C3AED;
+      --primary-l: #8B5CF6;
+      --accent:    #F59E0B;
+      --accent2:   #10B981;
+      --red:       #EF4444;
+      --blue:      #3B82F6;
+      --text:      #1E1B4B;
+      --text-soft: #6B7280;
+      --shadow:    0 4px 24px rgba(124,58,237,0.10);
+      --shadow-lg: 0 8px 40px rgba(124,58,237,0.18);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(124,58,237,0.07);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-badge {
+      background: var(--primary);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .page-header h1 em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .page-header p {
+      color: var(--text-soft);
+      margin-top: 0.4rem;
+      font-size: 1rem;
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .stat-card .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    .stat-card .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .stat-card.urgent   .stat-num { color: var(--red); }
+    .stat-card.complaint .stat-num { color: #F97316; }
+    .stat-card.query    .stat-num { color: var(--blue); }
+    .stat-card.greeting .stat-num { color: var(--accent2); }
+    .stat-card.general  .stat-num { color: var(--text-soft); }
+    .stat-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .urgent   .stat-dot { background: var(--red); }
+    .complaint .stat-dot { background: #F97316; }
+    .query    .stat-dot { background: var(--blue); }
+    .greeting .stat-dot { background: var(--accent2); }
+    .general  .stat-dot { background: var(--text-soft); }
+
+    /* ── COMPOSER PANEL ── */
+    .composer-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem 2.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .composer-panel::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, #EDE9FE 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .composer-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .composer-title .icon {
+      background: var(--primary);
+      color: #fff;
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+    .composer-subtitle {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .composer-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+    .form-group input,
+    .form-group textarea {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary-l);
+      box-shadow: 0 0 0 4px rgba(124,58,237,0.1);
+    }
+    .form-group textarea { min-height: 110px; }
+    .composer-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .btn-generate {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.8rem 2rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-generate:hover {
+      background: var(--primary-l);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(124,58,237,0.4);
+    }
+    .btn-generate:active { transform: translateY(0); }
+    .btn-clear {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      background: transparent;
+      color: var(--text-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-clear:hover { border-color: var(--primary-l); color: var(--primary); }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      display: none;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── REPLY BOX ── */
+    .reply-output {
+      display: none;
+      margin-top: 1.5rem;
+      grid-column: 1 / -1;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: slideDown 0.35s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reply-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+    }
+    .reply-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .reply-header-left strong {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .reply-body {
+      padding: 1.2rem 1.4rem;
+      font-size: 0.92rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+    }
+    .copy-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover { background: var(--primary-l); }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .badge.urgent    { background: #FEE2E2; color: var(--red); }
+    .badge.complaint { background: #FFEDD5; color: #C2410C; }
+    .badge.query     { background: #DBEAFE; color: #1D4ED8; }
+    .badge.greeting  { background: #D1FAE5; color: #065F46; }
+    .badge.general   { background: #F3F4F6; color: #374151; }
+
+    /* ── EMAIL INBOX TABLE ── */
+    .inbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
+    .inbox-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .filter-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* ── EMAIL CARDS ── */
+    .email-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .email-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.1rem 1.4rem;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .email-card:hover {
+      border-color: var(--primary-l);
+      box-shadow: var(--shadow);
+      transform: translateX(4px);
+    }
+    .email-avatar {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .avatar-urgent    { background: #FEE2E2; color: var(--red); }
+    .avatar-complaint { background: #FFEDD5; color: #C2410C; }
+    .avatar-query     { background: #DBEAFE; color: #1D4ED8; }
+    .avatar-greeting  { background: #D1FAE5; color: #065F46; }
+    .avatar-general   { background: #F3F4F6; color: #374151; }
+
+    .email-info .subject {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.97rem;
+      margin-bottom: 0.2rem;
+      color: var(--text);
+    }
+    .email-info .meta {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .email-info .meta .sep { opacity: 0.4; }
+    .email-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+    }
+    .email-id-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-soft);
+      opacity: 0.7;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-soft);
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-soft);
+      font-size: 0.82rem;
+      border-top: 2px solid var(--border);
+      margin-top: 3rem;
+    }
+    footer strong { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⚡ Agent<span>Mail</span></div>
+  <div class="nav-badge">{{ total }} emails processed</div>
+</nav>
+
+<div class="wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>AI Email <em>Reply Engine</em></h1>
+    <p>Classify any email instantly and generate a professional response in seconds.</p>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-card urgent">
+      <div class="stat-label"><span class="stat-dot"></span>Urgent</div>
+      <div class="stat-num">{{ stats.urgent }}</div>
+    </div>
+    <div class="stat-card complaint">
+      <div class="stat-label"><span class="stat-dot"></span>Complaints</div>
+      <div class="stat-num">{{ stats.complaint }}</div>
+    </div>
+    <div class="stat-card query">
+      <div class="stat-label"><span class="stat-dot"></span>Queries</div>
+      <div class="stat-num">{{ stats.query }}</div>
+    </div>
+    <div class="stat-card greeting">
+      <div class="stat-label"><span class="stat-dot"></span>Greetings</div>
+      <div class="stat-num">{{ stats.greeting }}</div>
+    </div>
+    <div class="stat-card general">
+      <div class="stat-label"><span class="stat-dot"></span>General</div>
+      <div class="stat-num">{{ stats.general }}</div>
+    </div>
+  </div>
+
+  <!-- Composer Panel -->
+  <div class="composer-panel">
+    <div class="composer-title">
+      <div class="icon">✍️</div>
+      Instant Reply Composer
+    </div>
+    <p class="composer-subtitle">Paste or type an email below — we'll classify it and generate a professional reply instantly.</p>
+
+    <div class="composer-form">
+      <div class="form-group">
+        <label>Sender Email</label>
+        <input type="email" id="inp-sender" placeholder="customer@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Subject Line</label>
+        <input type="text" id="inp-subject" placeholder="e.g. Urgent: System Down" />
+      </div>
+      <div class="form-group full">
+        <label>Email Body</label>
+        <textarea id="inp-body" placeholder="Paste the email content here…"></textarea>
+      </div>
+      <div class="composer-actions">
+        <button class="btn-generate" onclick="generateReply()">
+          <div class="spinner" id="spinner"></div>
+          <span id="btn-text">⚡ Generate Reply</span>
+        </button>
+        <button class="btn-clear" onclick="clearComposer()">Clear</button>
+      </div>
+
+      <div class="reply-output" id="reply-output">
+        <div class="reply-header">
+          <div class="reply-header-left">
+            <strong>📬 Generated Reply</strong>
+            <span class="badge" id="reply-badge"></span>
+          </div>
+          <button class="copy-btn" onclick="copyReply()">COPY</button>
+        </div>
+        <div class="reply-body" id="reply-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inbox -->
+  <div class="inbox-header">
+    <h2>📥 Processed Inbox <span style="color:var(--text-soft);font-size:0.9rem;font-weight:400;">({{ total }} emails)</span></h2>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterEmails('all', this)">All</button>
+      <button class="filter-btn" onclick="filterEmails('urgent', this)">🔴 Urgent</button>
+      <button class="filter-btn" onclick="filterEmails('complaint', this)">🟠 Complaints</button>
+      <button class="filter-btn" onclick="filterEmails('query', this)">🔵 Queries</button>
+      <button class="filter-btn" onclick="filterEmails('greeting', this)">🟢 Greetings</button>
+      <button class="filter-btn" onclick="filterEmails('general', this)">⚪ General</button>
+    </div>
+  </div>
+
+  <div class="email-grid" id="email-grid">
+    {% for email in results %}
+    <a href="/email/{{ email.id }}" class="email-card" data-category="{{ email.category }}">
+      <div class="email-avatar avatar-{{ email.category }}">
+        {{ email.sender[0].upper() if email.sender else '?' }}
+      </div>
+      <div class="email-info">
+        <div class="subject">{{ email.subject }}</div>
+        <div class="meta">
+          <span>{{ email.sender }}</span>
+          <span class="sep">·</span>
+          <span>{{ email.body[:60] }}{% if email.body|length > 60 %}…{% endif %}</span>
+        </div>
+      </div>
+      <div class="email-right">
+        <span class="badge {{ email.category }}">
+          {% if email.category == 'urgent' %}🔴{% elif email.category == 'complaint' %}🟠{% elif email.category == 'query' %}🔵{% elif email.category == 'greeting' %}🟢{% else %}⚪{% endif %}
+          {{ email.category }}
+        </span>
+        <span class="email-id-tag">#{{ email.id }}</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="no-results" id="no-results" style="display:none;">
+    No emails in this category.
+  </div>
+
+</div>
+
+<footer>Built with ❤️ by <strong>AgentMail</strong> — AI-Powered Email Classification & Reply System</footer>
+
+<script>
+  async function generateReply() {
+    const sender  = document.getElementById('inp-sender').value.trim();
+    const subject = document.getElementById('inp-subject').value.trim();
+    const body    = document.getElementById('inp-body').value.trim();
+
+    if (!subject && !body) {
+      alert('Please enter a subject or email body.');
+      return;
+    }
+
+    const btn     = document.querySelector('.btn-generate');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btn-text');
+    btn.disabled  = true;
+    spinner.style.display = 'block';
+    btnText.textContent   = 'Generating…';
+
+    try {
+      const res  = await fetch('/api/classify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sender, subject, body })
+      });
+      const data = await res.json();
+
+      const output = document.getElementById('reply-output');
+      document.getElementById('reply-body').textContent = data.reply;
+
+      const badge = document.getElementById('reply-badge');
+      badge.className = `badge ${data.category}`;
+      const icons = { urgent:'🔴', complaint:'🟠', query:'🔵', greeting:'🟢', general:'⚪' };
+      badge.textContent = `${icons[data.category] || ''} ${data.category}`;
+
+      output.style.display = 'block';
+      output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch(e) {
+      alert('Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent = '⚡ Generate Reply';
+    }
+  }
+
+  function clearComposer() {
+    document.getElementById('inp-sender').value  = '';
+    document.getElementById('inp-subject').value = '';
+    document.getElementById('inp-body').value    = '';
+    document.getElementById('reply-output').style.display = 'none';
+  }
+
+  function copyReply() {
+    const text = document.getElementById('reply-body').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'COPIED!';
+      setTimeout(() => btn.textContent = 'COPY', 1500);
+    });
+  }
+
+  function filterEmails(cat, el) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    const cards = document.querySelectorAll('.email-card');
+    let visible = 0;
+    cards.forEach(c => {
+      const show = cat === 'all' || c.dataset.category === cat;
+      c.style.display = show ? 'grid' : 'none';
+      if (show) visible++;
+    });
+    document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // Allow Ctrl+Enter to submit
+  document.getElementById('inp-body').addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') generateReply();
+  });
+</script>
+</body>
+</html>
