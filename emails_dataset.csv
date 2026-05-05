@@ -1,0 +1,51 @@
+id,subject,body,category,sender
+1,URGENT: Server Down,My server is completely down and I am losing customers every minute. Please respond ASAP and escalate immediately.,urgent,john.doe@company.com
+2,Need Help Urgently,This is extremely urgent — our payment system has stopped working and we cannot process any orders. Help immediately!,urgent,orders@shop.com
+3,Asap Please,Please fix this asap. My account is locked and I have a client meeting in 30 minutes.,urgent,sarah.miller@firm.com
+4,Product Not Working,The product I received stopped working after just two days. The quality is terrible and I am very disappointed.,complaint,angry.customer@mail.com
+5,Bad Experience,I had a very bad experience with your support team. They were rude and unhelpful. I want to escalate this complaint.,complaint,dissatisfied@email.com
+6,Issue With My Order,My order arrived damaged and incomplete. This is not acceptable. I expect a full refund immediately.,complaint,buyer99@web.com
+7,Broken Feature,The dashboard feature is completely broken. It has not worked for three days and no one has responded to my tickets.,complaint,devuser@tech.com
+8,Pricing Details Request,Could you please share the pricing details and plans for your enterprise subscription?,query,enterprise@bigcorp.com
+9,Information About Services,I would like to get more information about the services you offer and whether you support API integrations.,query,techteam@startup.io
+10,Cost of Premium Plan,Can you provide the cost breakdown for your premium plan including onboarding and support?,query,manager@retail.com
+11,Details on Features,I need detailed information about the reporting features available in your Pro tier.,query,analyst@datahouse.com
+12,Hello from New Customer,Hello! I am a new customer and just signed up. Looking forward to using your platform.,greeting,newuser@personal.com
+13,Thank You,Thank you so much for the amazing support I received last week. Your team was incredibly helpful!,greeting,happy.client@gmail.com
+14,Hi There,Hi! Just wanted to check in and say your product has been really great so far. Keep it up!,greeting,loyal.user@yahoo.com
+15,General Inquiry,I wanted to reach out regarding a general concern I have about data privacy and your terms of service.,general,privacy.concerned@web.com
+16,Feedback on Platform,I have some general feedback on the platform that I think could help improve the user experience.,general,power.user@domain.com
+17,Partnership Opportunity,We are reaching out to explore a potential partnership between our companies.,general,biz@partnerships.net
+18,Follow Up,Following up on my previous email from last week. I have not heard back yet.,general,waiting.user@mail.com
+19,Critical Issue - Need Response NOW,Our entire production system is down. This is a critical emergency. Please respond immediately.,urgent,cto@enterprise.com
+20,Refund Request,I have been waiting for my refund for 3 weeks now and still nothing. This is completely unacceptable.,complaint,refund.seeker@mail.com
+21,API Documentation,Where can I find the full API documentation and rate limit details?,query,developer@appco.com
+22,Greetings,Greetings from our team! We are longtime users and just wanted to say thank you for the recent updates.,greeting,team@loyalcorp.com
+23,Account Access Issue,I cannot access my account since yesterday morning. Please help ASAP.,urgent,locked.out@user.com
+24,Wrong Item Delivered,I received the wrong item in my order and nobody has responded to my emails for a week. This is frustrating.,complaint,wrongorder@buyer.net
+25,Subscription Options,Can you explain the difference between monthly and annual subscription options?,query,planning@company.org
+26,Emergency Database Failure,Our database is corrupted and we are losing data right now. This is a critical emergency. Please help immediately!,urgent,dbadmin@techfirm.com
+27,Extremely Poor Quality,The item I purchased was nothing like what was advertised. I want a full refund and an apology. This is unacceptable.,complaint,customer42@shop.net
+28,Integration Support Needed,Can you tell me how to integrate your platform with Salesforce and HubSpot? Looking for documentation.,query,crm.team@agency.com
+29,Good Morning,Good morning! Just wanted to say your latest update has made a huge difference. Really loving the new UI.,greeting,morningstar@user.co
+30,Billing Discrepancy,I was charged twice for my subscription this month. Please investigate and refund the duplicate charge immediately.,complaint,billing.issue@client.io
+31,Feature Request,I would love to see a dark mode option added to the dashboard. Is there a roadmap for this?,general,nightowl@dev.com
+32,Security Alert URGENT,We detected unauthorized access attempts on our account. This needs immediate attention right now.,urgent,security@corp.net
+33,Product Comparison,What is the difference between your Starter and Business plans? Can you send a comparison chart?,query,chooser@newbiz.com
+34,Wonderful Experience,Hey! Just wanted to say thank you for such a smooth onboarding experience. Your team is fantastic!,greeting,onboarded@startup.com
+35,Data Export Issue,I cannot export my data in CSV format. The button is broken and returns an error every time I click.,complaint,dataexport@analyst.com
+36,Trial Extension Request,Can I get an extension on my free trial? I did not get enough time to evaluate all the features.,general,trialuser@test.com
+37,Urgent: Payment Gateway Down,Our payment gateway is down and customers cannot checkout. This is costing us thousands. Help ASAP!,urgent,ecommerce@store.biz
+38,Terrible Customer Support,I have contacted support 5 times and nobody has resolved my issue. This level of service is completely unacceptable.,complaint,frustrated@buyer.com
+39,How Does Onboarding Work,Can you walk me through the onboarding process for new team members joining our enterprise account?,query,hr.team@company.org
+40,Hi from a Fan,Hi there! Long-time user here. Just wanted to say keep up the excellent work. Your team is doing great.,greeting,superfan@loyal.net
+41,Missing Invoice,I need a copy of my invoice from last month for accounting purposes. Can you resend it?,general,accounts@firm.co
+42,Critical: SSL Certificate Expired,Our SSL certificate has expired and our website is showing security warnings to all visitors. Fix this now!,urgent,webmaster@hosting.net
+43,Return Policy Question,What is your return policy for digital products? I would like to understand my options before purchasing.,query,shopper@deals.com
+44,Thank You for Quick Response,Hello! Just wanted to express my gratitude for the quick response I received yesterday. Very impressive service.,greeting,grateful@user.io
+45,Upgrade Plan Question,I want to upgrade my plan from Basic to Enterprise. What are the steps and will I lose any data?,query,growing@startup.biz
+46,Competitor Comparison,How does your platform compare to competitors in terms of uptime and pricing and customer support?,query,switching@prospect.com
+47,App Crashing on Launch,Your mobile app crashes immediately upon launch after the latest update. This is a critical bug.,complaint,mobileuser@phone.net
+48,General Question About Data,I have a general question about how my data is stored and whether it is encrypted at rest.,general,cautious@privacyfirst.com
+49,New Year Greetings,Hey! Greetings for the new year! Excited to continue using your platform throughout this year.,greeting,yearly@renewal.com
+50,Cannot Cancel Subscription,I have been trying to cancel my subscription for two weeks and the cancel button does not work. Very frustrated.,complaint,cantcancel@user.com
